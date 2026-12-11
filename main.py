@@ -2476,7 +2476,35 @@ async def filters_handler(event):
                               title=esc(await get_group_title(event.chat_id)), id=event.sender_id)
         await tg_send(event.chat_id, out, reply_to=event.id)
         break                                          # at most one filter answer per message
+# ============================================================
+# 🚨  /scam — NFT scam alert (mention target like .id)
+# ============================================================
+SCAM_EVIDENCE_URL = "https://t.me/Prince_Morgan_Jr/3640?single"
+SCAM_CHANNEL_URL  = "https://t.me/kio_seller_shop"
 
+@command("scam", perm="admin")
+async def scam_cmd(event, args):
+    tid, _ = await target_and_rest(event)
+    err = await protect_check(event, tid, allow_bots=True, allow_admins=True)
+    if err:
+        await notice(event, err)
+        return
+
+    name = await get_user_name(tid)
+    mention = make_mention(name, tid)
+
+    text = (
+        f"{pe('alert')} <b>NFT အရောင်းအဝယ်ပြုလုပ်မည့်သူများ အထူးသတိပြုပါ။</b>\n\n"
+        f"အောက်ပါ Account နှင့်ပတ်သက်သည့် NFT အရောင်းအဝယ်ဆိုင်ရာ တိုင်ကြားချက်များနှင့် "
+        f"သက်သေများကို စစ်ဆေးနိုင်ရန် ဖော်ပြထားပါသည်။\n\n"
+        f"{pe('user')} <b>Reported Account:</b> {mention}\n\n"
+        f"{pe('id')} <b>Telegram ID:</b> <code>{tid}</code>\n\n"
+        f"{pe('link')} <b>EVIDENCE / PROOF</b>\n{SCAM_EVIDENCE_URL}\n\n"
+        f"{pe('globe')} <b>Related Channel:</b>\n{SCAM_CHANNEL_URL}\n\n"
+        f"━━ ❗ အရောင်းအဝယ်မပြုလုပ်မီ သက်သေများကို ကိုယ်တိုင်စစ်ဆေးပါ။ "
+        f"ငွေပေးချေမှုမပြုမီ Account နှင့် Transaction အချက်အလက်များကို သေချာအတည်ပြုပါ။"
+    )
+    await reply(event, text)
 
 # ============================================================
 # 📴  AFK  (every group's owner  +  the bot owner)
